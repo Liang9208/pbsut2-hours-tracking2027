@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<!-- saved from url=(0048)https://pbsu-t2-pm-hours-tracking-v2.vercel.app/ -->
+<html lang="zh-Hans"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Roster OT 对比分析器</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --panel-alt: #f1f5f9;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-subtle: #edf2f7;
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-light: #eff6ff;
+      --cyan: #0284c7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-border: #fde68a;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --red-border: #fecaca;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #bbf7d0;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 40px -10px rgba(15, 23, 42, 0.12);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: light; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input, select { font: inherit; outline: none; }
+    button { cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    .shell {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 32px 28px 96px;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.04em;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+    }
+    .brand p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .privacy {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .privacy-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    /* Upload Hero Section (大幅加大 & 豪华视觉美化) */
+    .upload-hero {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #093356 100%);
+      border-radius: 24px;
+      padding: 36px 40px;
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .upload-hero::before {
+      content: "";
+      position: absolute;
+      top: -30%;
+      right: -10%;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+      filter: blur(50px);
+    }
+    .upload-hero-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .upload-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .upload-title h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+    .upload-title p {
+      font-size: 14px;
+      color: #94a3b8;
+      max-width: 680px;
+      line-height: 1.6;
+    }
+    .upload-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      backdrop-filter: blur(8px);
+    }
+
+    /* 加大的大尺寸拖拽上传框 */
+    .drop {
+      border: 2px dashed rgba(255, 255, 255, 0.28);
+      border-radius: 20px;
+      padding: 52px 36px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      position: relative;
+    }
+    .drop:hover, .drop.drag {
+      border-color: #60a5fa;
+      background: rgba(37, 99, 235, 0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
+    }
+    .drop.drag {
+      border-style: solid;
+      background: rgba(37, 99, 235, 0.22);
+    }
+    .drop-icon-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
+      color: #93c5fd;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.25s ease;
+    }
+    .drop:hover .drop-icon-wrap {
+      background: var(--blue);
+      color: #fff;
+      transform: scale(1.08);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+    }
+    .drop strong {
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .drop span {
+      font-size: 13.5px;
+      color: #94a3b8;
+      max-width: 500px;
+      line-height: 1.5;
+    }
+    .drop .drop-btn-fake {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-top: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: all 0.2s ease;
+    }
+    .drop:hover .drop-btn-fake {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: #ffffff;
+    }
+    .drop input { display: none; }
+
+    /* Sheet Picker Panel */
+    .sheet-picker {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sheet-picker .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sheet-picker label {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .sheet-picker select {
+      min-width: 320px;
+      max-width: 100%;
+    }
+    .footnote {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* Status Bar */
+    .status {
+      min-height: 28px;
+      font-size: 14px;
+      margin: 12px 4px 20px;
+      color: var(--muted);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status.error {
+      color: var(--red);
+      font-weight: 600;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* KPI Summary */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .metric:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+      border-color: #cbd5e1;
+    }
+    .metric::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #94a3b8;
+      opacity: 0.7;
+    }
+    .metric .n {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric .l {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .metric.bad {
+      border-color: var(--red-border);
+      background: #fffcfc;
+    }
+    .metric.bad::before { background: var(--red); opacity: 1; }
+    .metric.bad .n { color: var(--red); }
+    .metric.warn {
+      border-color: var(--amber-border);
+      background: #fffdf7;
+    }
+    .metric.warn::before { background: var(--amber); opacity: 1; }
+    .metric.warn .n { color: var(--amber); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      margin-top: 8px;
+      margin-bottom: 20px;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 20px;
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      border-radius: 8px 8px 0 0;
+    }
+    .tab:hover {
+      color: var(--ink);
+      background: rgba(0, 0, 0, 0.02);
+    }
+    .tab.active {
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    /* Panels & Cards */
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+    .card:hover {
+      border-color: #cbd5e1;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--line-subtle);
+      background: #fafcff;
+    }
+    .card-head h2, .card-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 750;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .card-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .card-body {
+      padding: 20px 24px;
+    }
+
+    /* Toolbars, Buttons & Inputs */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sm);
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn:hover {
+      border-color: #cbd5e1;
+      background: var(--panel-alt);
+      color: var(--ink);
+    }
+    .btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .btn.primary:hover {
+      background: var(--blue-hover);
+      border-color: var(--blue-hover);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .search {
+      min-width: 260px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13px;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .search:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .select {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+    .select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: #475569;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      z-index: 1;
+      letter-spacing: 0.02em;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line-subtle);
+      vertical-align: middle;
+      color: var(--ink-secondary);
+    }
+    tr:last-child td {
+      border-bottom: 0;
+    }
+    tr:hover td {
+      background: #f8fbff;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+    }
+
+    /* Badges & Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .pill.a { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .pill.b { background: #e0f2fe; color: var(--cyan); border: 1px solid #bae6fd; }
+    .pill.bad { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .pill.ok { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .pill.neutral { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+    .yellow {
+      background: #fef08a !important;
+      color: #854d0e !important;
+      font-weight: 700 !important;
+      border-radius: 4px;
+      padding: 2px 4px;
+    }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid var(--blue);
+      background: #eff6ff;
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      color: #1e3a8a;
+      line-height: 1.5;
+    }
+    .callout.warn {
+      border-color: var(--amber);
+      background: var(--amber-bg);
+      color: #78350f;
+    }
+    .callout.bad {
+      border-color: var(--red);
+      background: var(--red-bg);
+      color: #7f1d1d;
+    }
+
+    /* Officer Profile & Roster Grid */
+    .officer-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+      border-bottom: 1px solid var(--line-subtle);
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+    }
+    .officer-head h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .officer-meta {
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .officer-stats {
+      display: flex;
+      gap: 28px;
+      text-align: right;
+    }
+    .officer-stats div {
+      background: var(--panel-alt);
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line-subtle);
+    }
+    .officer-stats b {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .officer-stats span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+    }
+    .person-link {
+      border: 0;
+      background: none;
+      color: var(--blue);
+      padding: 0;
+      font: inherit;
+      font-weight: 700;
+      text-align: left;
+    }
+    .person-link:hover { text-decoration: underline; color: var(--blue-hover); }
+
+    /* Matrix Roster Grid */
+    .roster-scroll {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    table.roster-grid {
+      width: 100% !important;
+      min-width: 0 !important;
+      table-layout: fixed !important;
+      font: 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    }
+    table.roster-grid th, table.roster-grid td {
+      position: static;
+      text-align: center;
+      min-width: 0 !important;
+      padding: 8px 3px !important;
+      border-right: 1px solid var(--line);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    table.roster-grid .rowhead {
+      position: sticky !important;
+      left: 0;
+      z-index: 2;
+      width: 64px !important;
+      min-width: 64px !important;
+      background: #f1f5f9 !important;
+      color: #334155;
+      font-weight: 800;
+    }
+    .week-end { border-right: 2px solid #64748b !important; }
+    .prev-month { opacity: 0.45; }
+    .offcell { background: #f1f5f9; color: #94a3b8; }
+    .mismatch-cell {
+      background: #fecaca !important;
+      color: #b91c1c !important;
+      font-weight: 800 !important;
+      position: relative;
+    }
+    .legend {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: #fafcff;
+      border-radius: 8px;
+      border: 1px solid var(--line-subtle);
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+    .swatch.yellow { background: #fef08a; border: 1px solid #eab308; }
+    .swatch.offcell { background: #e2e8f0; border: 1px solid #cbd5e1; }
+    .swatch.mismatch-cell { background: #fca5a5; border: 1px solid #f87171; }
+    .swatch.ojtcell { background: #bfdbfe; border: 1px solid #2563eb; }
+    .ojtcell { background: #dbeafe !important; box-shadow: inset 0 -2px 0 #2563eb; }
+    .ojt-card { border-color: #bfdbfe; }
+    .ojt-card .card-head { background: #f0f7ff; }
+    .ojt-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .ojt-bar label { font-size: 13px; font-weight: 700; color: var(--ink-secondary); display: inline-flex; align-items: center; gap: 8px; }
+    .ojt-bar input[type="date"] { min-width: 170px; }
+    .ojt-preview { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+    .ojt-preview .arrow { color: #94a3b8; font-weight: 700; }
+
+    /* Rules Grid */
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .rule {
+      border: 1px solid var(--line);
+      background: #fafcff;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .rule label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .rule input {
+      width: 80px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      background: #ffffff;
+      font-weight: 700;
+      text-align: right;
+    }
+    .rule input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      color: #1e293b;
+    }
+    .empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    @media (max-width: 1200px) {
+      .summary { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .shell { padding: 18px 16px 64px; }
+      .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .privacy { align-self: flex-start; }
+      .upload-hero { padding: 24px 20px; }
+      .drop { padding: 32px 18px; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      .card-head { flex-direction: column; align-items: flex-start; }
+      .officer-head { flex-direction: column; align-items: flex-start; }
+      .officer-stats { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+<main class="shell">
+  <!-- Topbar Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">OT</div>
+      <div>
+        <h1>Roster OT 对比分析器</h1>
+        <p>6日 Cycle 与 Mon–Sun 自然周协同稽核引擎</p>
+      </div>
+    </div>
+    <div class="privacy">
+      <span class="privacy-dot"></span>
+      <span>仅在浏览器本地离线处理 · 保障排班隐私安全</span>
+    </div>
+  </header>
+
+  <!-- Upload Hero Section (加大 & 视觉优化) -->
+  <section class="upload-hero">
+    <div class="upload-hero-inner">
+      <div class="upload-header">
+        <div class="upload-title">
+          <h2>导入排班工时表 (Roster &amp; OT Workbook)</h2>
+          <p>支持快速读取多 Tab 结构 Excel 文件。上传后可按需指定具体 Worksheet 进入稽核对比，其它未选择的 Tab 绝不占用多余内存。</p>
+        </div>
+        <div class="upload-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          本地内存原生解析 · 零依赖
+        </div>
+      </div>
+
+      <!-- 加大号的文件拖拽投放框 -->
+      <label class="drop" id="drop">
+        <div class="drop-icon-wrap">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <strong>选择或直接拖拽 Excel (.xlsx) 文件至此区域</strong>
+        <span id="fileName">文件即刻在当前浏览器解密解包，无任何数据上传至网络服务器</span>
+        <div class="drop-btn-fake">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+          浏览本地文件
+        </div>
+        <input id="file" type="file" accept=".xlsx">
+      </label>
+    </div>
+  </section>
+
+  <!-- Sheet Picker -->
+  <section id="sheetPicker" class="sheet-picker">
+    <div class="toolbar">
+      <label for="sheetSelect">选择要分析的 Worksheet Tab：</label>
+      <select id="sheetSelect" class="select"></select>
+      <button id="analyzeSheet" class="btn primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        开始分析此 Tab
+      </button>
+    </div>
+    <p class="footnote">提示：上传时已瞬间解析该工作簿内所有 Tab 目录。点击上方按钮后仅解包所选 Worksheet 进行双表交叉校验。</p>
+  </section>
+
+  <!-- Status -->
+  <div id="status" class="status"></div>
+
+  <!-- Results Dashboard -->
+  <section id="results" class="results" style="display:none;">
+    <div id="summary" class="summary"></div>
+    <div id="ojt"></div>
+    <nav class="tabs" aria-label="分析视图">
+      <button class="tab active" data-tab="exceptions">异常洞察 (Exceptions)</button>
+      <button class="tab" data-tab="method">规则设置与公式核验 (Rules &amp; Methodology)</button>
+    </nav>
+    <div id="exceptions" class="panel active">
+      <div id="officer"></div>
+      <div id="compare"></div>
+      <div id="cap"></div>
+      <div id="identity"></div>
+      <div id="pattern"></div>
+      <div id="weeks"></div>
+    </div>
+    <div id="method" class="panel">
+      <div id="rules"></div>
+      <div id="formula"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const state={buffer:null,book:null,report:null,sheetIndex:null,diffTeam:'B1',ojt:{team:'B1',date:''},rules:{aWork:12,aYellow:11,a2200:null,a2200Yellow:null,aNS:8,bWork:12,bYellow:11,b2200:null,b2200Yellow:null,firstOT2:4,firstOT2Yellow:3,otherOT2:12,otherOT2Yellow:11}};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const round1=n=>Math.round((n+Number.EPSILON)*10)/10;
+function setStatus(t,bad=false){
+  const el=$('#status');
+  el.textContent=t;
+  el.className='status'+(bad?' error':'');
+}
+
+/* Minimal XLSX reader: central directory + browser-native deflate. */
+async function unzip(buffer){
+  const u=new Uint8Array(buffer), dv=new DataView(buffer); let eocd=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--)if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}
+  if(eocd<0)throw Error('不是有效的 XLSX/ZIP 文件');
+  const count=dv.getUint16(eocd+10,true), cdOff=dv.getUint32(eocd+16,true), files=new Map(); let p=cdOff;
+  for(let n=0;n<count;n++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw Error('XLSX directory 损坏');
+    const method=dv.getUint16(p+10,true), size=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u.slice(p+46,p+46+nl));
+    if(dv.getUint32(lo,true)!==0x04034b50)throw Error('XLSX entry 损坏');
+    const lnl=dv.getUint16(lo+26,true), lxl=dv.getUint16(lo+28,true), start=lo+30+lnl+lxl, raw=u.slice(start,start+size);
+    files.set(name,{method,raw}); p+=46+nl+xl+cl;
+  }
+  return {async text(name){const f=files.get(name);if(!f)return null;let bytes=f.raw;if(f.method===8){const ds=new DecompressionStream('deflate-raw');bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer())}else if(f.method!==0)throw Error('不支持的 ZIP compression');return new TextDecoder().decode(bytes)},has:n=>files.has(n)};
+}
+function xml(t){return new DOMParser().parseFromString(t,'application/xml')}
+function attr(n,k){return n?.getAttribute(k)}
+function colNum(ref){let n=0;for(const c of (ref.match(/[A-Z]+/i)?.[0]||''))n=n*26+c.toUpperCase().charCodeAt(0)-64;return n}
+function colLetters(n){let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}return s}
+function serialDate(v){const d=new Date(Date.UTC(1899,11,30)+Number(v)*86400000);return Number.isNaN(d.getTime())?null:d}
+function resolve(base,target){if(target.startsWith('/'))return target.slice(1);const a=base.split('/');a.pop();for(const x of target.split('/')){if(x==='..')a.pop();else if(x!=='.')a.push(x)}return a.join('/')}
+async function readBook(buffer){
+  const z=await unzip(buffer), wb=xml(await z.text('xl/workbook.xml')), rel=xml(await z.text('xl/_rels/workbook.xml.rels'));
+  const rels=new Map([...rel.getElementsByTagName('Relationship')].map(x=>[attr(x,'Id'),attr(x,'Target')]));
+  const sheets=[...wb.getElementsByTagName('sheet')].map(s=>({name:attr(s,'name'),path:resolve('xl/workbook.xml',rels.get(attr(s,'r:id'))),cells:null,formulas:null,maxRow:0,maxCol:0}));
+  return {sheets,z,shared:null,fills:null};
+}
+async function loadSheet(book,index){
+  const sh=book.sheets[index];if(!sh)throw Error('找不到选择的 worksheet');if(sh.cells)return sh;
+  if(!book.shared){const sharedText=await book.z.text('xl/sharedStrings.xml');book.shared=sharedText?[...xml(sharedText).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[]}
+  if(!book.fills){const styleText=await book.z.text('xl/styles.xml');book.fills=[];if(styleText){const sx=xml(styleText),fs=[...sx.getElementsByTagName('fills')[0]?.children||[]],xfs=[...sx.getElementsByTagName('cellXfs')[0]?.children||[]];book.fills=xfs.map(x=>{const id=Number(attr(x,'fillId')||0),f=fs[id],fg=f?.getElementsByTagName('fgColor')[0];return (attr(fg,'rgb')||attr(fg,'indexed')||attr(fg,'theme')||'').toUpperCase()})}}
+  const source=await book.z.text(sh.path);if(!source)throw Error('无法读取选择的 worksheet');const doc=xml(source),cells=new Map(),formulas=new Map();let maxRow=0,maxCol=0;
+  for(const c of [...doc.getElementsByTagName('c')]){const ref=attr(c,'r'),row=Number(ref.match(/\d+/)?.[0]),col=colNum(ref),type=attr(c,'t'),si=Number(attr(c,'s')||0),vn=c.getElementsByTagName('v')[0]?.textContent,fn=c.getElementsByTagName('f')[0]?.textContent;let val=vn;
+    if(type==='s')val=book.shared[Number(vn)]??'';else if(type==='inlineStr')val=[...c.getElementsByTagName('t')].map(t=>t.textContent).join('');else if(type==='str')val=vn??'';else if(vn!==undefined&&vn!==null&&vn!=='')val=Number(vn);
+    cells.set(`${row},${col}`,{v:val,fill:book.fills[si]||'',ref,formula:fn||null});if(fn)formulas.set(ref,fn);maxRow=Math.max(maxRow,row);maxCol=Math.max(maxCol,col)
+  }
+  Object.assign(sh,{cells,formulas,maxRow,maxCol});return sh;
+}
+function cell(sh,r,c){return sh.cells.get(`${r},${c}`)||{v:null,fill:'',ref:`${colLetters(c)}${r}`,formula:null}}
+function text(sh,r,c){return String(cell(sh,r,c).v??'').trim()}
+function norm(v){return String(v??'').trim().toUpperCase().replace(/\s+/g,'')}
+function yellow(c){return /(?:FF)?FFFF00$/.test(c.fill)}
+function isOff(code){return ['0','0-','0.0','0,0-','OT2'].includes(norm(code))}
+function isWorkSlot(code){const c=norm(code);return c!==''&&!isOff(c)}
+function displayDate(d){return d?`${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]} ${d.getUTCDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]}`:'?'}
+function monthKey(d){return d?`${d.getUTCFullYear()}-${d.getUTCMonth()}`:''}
+function findHeaders(sh){const hs=[];for(let r=1;r<=sh.maxRow;r++)if(norm(text(sh,r,1))==='ID'&&norm(text(sh,r,2))==='NAME'&&norm(text(sh,r,3))==='TEAM')hs.push(r);return hs}
+function analyzeColumns(sh,row){const day=[];let totalClocked=null,total=null,absence=null,remarkCols=[];for(let c=1;c<=sh.maxCol;c++){const v=cell(sh,row,c).v,h=norm(v);if(v instanceof Number){}if(typeof v==='number'&&serialDate(v)?.getUTCFullYear()>2000)day.push(c);if(h.includes('TOTALCLOCKED'))totalClocked=c;if(h==='TOTAL')total=c;if(h.includes('ABSENCE'))absence=c;if(h.startsWith('REMARK'))remarkCols.push(c)}const remarks=remarkCols.length?(total?[...remarkCols].sort((a,b)=>Math.abs(a-total)-Math.abs(b-total))[0]:remarkCols[0]):null;return{day,totalClocked,total,absence,remarks}}
+function groupWeeks(sh,header,cols){const out=[];for(const c of cols){const d=serialDate(cell(sh,header,c).v);if(!d)continue;let w=out[out.length-1];if(!w||d.getUTCDay()===1){w={cols:[],dates:[]};out.push(w)}w.cols.push(c);w.dates.push(d)}return out}
+function findRows(sh,start,end){const rows=[];for(let r=start;r<end;r++){const id=cell(sh,r,1).v;if(typeof id==='number'&&text(sh,r,2))rows.push(r)}return rows}
+const ONE_HOUR_OFF=['8XRAY','8XXRAY','8GS'];
+const isOneHourOff=c=>ONE_HOUR_OFF.includes(String(c).replace(/-/g,''));
+function expectedA(code,y,r){const c=norm(code), work12=['2','8X-RAY','8X-XRAY','8-GS','8GS','X-OJT','CRP','COP','GS','PREM'];if(['0','0-','0.0'].includes(c))return{v:0,kind:'off'};if(isOneHourOff(c))return{v:Math.max(0,r.aWork-1),kind:'work'};if(work12.includes(c))return{v:y?r.aYellow:r.aWork,kind:'work'};if(c==='2200')return{v:r.a2200==null||r.a2200Yellow==null?null:(y?r.a2200Yellow:r.a2200),kind:r.a2200==null||r.a2200Yellow==null?'review':'work'};if(['CCU','PWM'].includes(c))return{v:8,kind:'work'};if(['MC','AL','ML','HPL','CCL','UL/AL'].includes(c))return{v:0,absence:11,kind:'absence'};if(c==='NS')return{v:0,absence:r.aNS,kind:'absence'};if(['UP/MC','UPMC','NPL','UL/NPL','ABSENT'].includes(c))return{v:0,absence:0,kind:'absence'};if(c==='OT2')return{v:null,kind:'review'};return{v:null,kind:c?'unknown':'blank'}}
+function expectedB(code,y,meta,col,r){const c=norm(code), work12=['2','PREM','COP','CRP','8X-RAY','8X-XRAY','X-OJT','8GS','8-GS','GS'];if(['0','0-','0.0'].includes(c))return{v:0,kind:'off'};if(c==='OT2'){const first=meta.firstOff===col;return{v:first?(y?r.firstOT2Yellow:r.firstOT2):(y?r.otherOT2Yellow:r.otherOT2),kind:'ot2'}}if(['MC','AL','ML','HPL','CCL','UL/AL','CCU','UP/MC','UPMC','NPL','UL/NPL','ABSENT','NS','PWM'].includes(c))return{v:0,kind:'absence'};let hrs=null;if(isOneHourOff(c))hrs=Math.max(0,r.bWork-1);else if(work12.includes(c))hrs=y?r.bYellow:r.bWork;if(c==='2200'){if(r.b2200==null||r.b2200Yellow==null)return{v:null,kind:'review'};hrs=y?r.b2200Yellow:r.b2200}if(hrs!==null){if(!['5W2O','4W3O'].includes(meta.type))return{v:null,kind:'review'};return{v:Math.max(0,round1(hrs-meta.baseline)),kind:'work'}}return{v:null,kind:c?'unknown':'blank'}}
+function numberOrText(v){return typeof v==='number'?v:(v==null?null:String(v).trim())}
+function matches(exp,actual){if(exp==null)return null;if(typeof actual==='string')return exp===0;return typeof actual==='number'&&Math.abs(exp-actual)<.001}
+function nameKey(v){return String(v||'').replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+/g,' ').trim().toUpperCase()}
+const OJT_GROUPS=[['A1','A2','A3','A4','A5','A6'],['B1','B2','B3','B4','B5','B6']];
+const OJT_TEAMS=OJT_GROUPS.flat();
+/* 起始 Team 所在组内循环：A3 → A4 → A5 → A6 → A1 → A2（B 组同理 B1→…→B6→B1） */
+function ojtSeries(team){const g=OJT_GROUPS.find(x=>x.includes(team));if(!g)return [];const i=g.indexOf(team);return [...g.slice(i),...g.slice(0,i)];}
+function dayKey(d){return d?d.toISOString().slice(0,10):''}
+/* 每个 Team 一天，按自然日连续顺延（含周末） */
+function ojtSchedule(ojt){
+  const out=new Map();
+  if(!ojt||!ojt.date||!OJT_TEAMS.includes(ojt.team))return out;
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ojt.date);if(!m)return out;
+  const start=new Date(Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3])));if(Number.isNaN(start.getTime()))return out;
+  ojtSeries(ojt.team).forEach((t,i)=>{out.set(t,new Date(start.getTime()+i*86400000).toISOString().slice(0,10));});
+  return out;
+}
+function shortDay(iso){const p=String(iso||'').split('-');return p.length===3?`${Number(p[1])}/${Number(p[2])}`:iso}
+
+function buildReport(book,sheetIndex=state.sheetIndex??0){
+  const sh=book.sheets[sheetIndex];if(!sh)throw Error('找不到选择的 worksheet');
+  const hs=findHeaders(sh);if(!hs.length)throw Error('此 tab 找不到 ID / NAME / TEAM header');
+  // 兼容两种格式：2026 版上下各一行 ID/NAME/TEAM header；2027 版只有顶部一行 header，OT TRACKING 下方直接是数据行（无重复表头）
+  const twoHeaders=hs.length>=2, rh=hs[0], oh=twoHeaders?hs[1]:null;
+  const findMarker=(from,to)=>{for(let r=from;r<=to;r++)for(let c=1;c<=4;c++)if(norm(text(sh,r,c)).includes('OTTRACKING'))return r;return null};
+  let marker=twoHeaders?findMarker(rh+1,oh-1):findMarker(rh+1,sh.maxRow);
+  if(marker==null){if(twoHeaders)marker=oh-1;else throw Error('此 tab 找不到 OT TRACKING 分段标记');}
+  const rc=analyzeColumns(sh,rh), oc=twoHeaders?analyzeColumns(sh,oh):rc, weeks=groupWeeks(sh,rh,rc.day), rosterRows=findRows(sh,rh+1,marker), otRows=findRows(sh,(twoHeaders?oh:marker)+1,sh.maxRow+1), otById=new Map(otRows.map(r=>[String(cell(sh,r,1).v),r])),otByName=new Map(),usedOt=new Set();for(const r of otRows){const k=nameKey(text(sh,r,2));if(!otByName.has(k))otByName.set(k,[]);otByName.get(k).push(r)}
+  const ojtMap=ojtSchedule(state.ojt);
+  const months=new Map();for(const w of weeks)for(const d of w.dates)months.set(monthKey(d),(months.get(monthKey(d))||0)+1);const reportMonth=[...months].sort((a,b)=>b[1]-a[1])[0]?.[0];
+  const officers=[], mismatches=[], identity=[], formulaIssues=[];
+  for(const rr of rosterRows){const id=String(cell(sh,rr,1).v),sameName=otByName.get(nameKey(text(sh,rr,2)))||[];let or=otById.get(id),idFallback=false,ambiguous=false;if(!or){if(sameName.length===1){or=sameName[0];idFallback=true}else if(sameName.length>1)ambiguous=true}const scheme=yellow(cell(sh,rr,3))?'A':'B',o={id,name:text(sh,rr,2),team:text(sh,rr,3),appointment:text(sh,rr,4),scheme,rr,or,weeks:[],days:[],expectedMonth:0,actualMonth:null,expectedOT:0,actualOT:null,expectedAbsence:0,actualAbsence:null};
+    if(!or){identity.push({type:ambiguous?'Ambiguous ID/name match':'下表缺少人员 / ID',o,top:id,bottom:ambiguous?sameName.map(r=>String(cell(sh,r,1).v)).join(', '):'—'});officers.push(o);continue}usedOt.add(or);if(idFallback||String(cell(sh,or,1).v)!==id)identity.push({type:'ID',o,top:id,bottom:String(cell(sh,or,1).v)});for(const [c,label] of [[2,'Name'],[3,'Team'],[4,'Duty tag']])if(text(sh,rr,c)!==text(sh,or,c))identity.push({type:label,o,top:text(sh,rr,c),bottom:text(sh,or,c)});
+    const ojtDate=ojtMap.get(text(sh,rr,3))||null;
+    weeks.forEach((w,wi)=>{const blank=w.cols.some(c=>norm(cell(sh,rr,c).v)===''),offCols=w.cols.filter(c=>isOff(cell(sh,rr,c).v)), works=w.cols.filter(c=>isWorkSlot(cell(sh,rr,c).v)).length, offs=offCols.length, complete=w.cols.length===7&&!blank, type=blank?'Incomplete data':w.cols.length!==7?'Partial week':works===5&&offs===2?'5W2O':works===4&&offs===3?'4W3O':`${works}W${offs}O`, baseline=type==='5W2O'?8.8:type==='4W3O'?11:null, meta={works,offs,type,baseline,complete,firstOff:offCols[0]||null,start:w.dates[0],end:w.dates.at(-1)};o.weeks.push(meta);
+      w.cols.forEach((c,i)=>{
+        const code=cell(sh,rr,c).v,y=yellow(cell(sh,rr,c)),act=numberOrText(cell(sh,or,c).v),e=scheme==='A'?expectedA(code,y,state.rules):expectedB(code,y,meta,c,state.rules),date=w.dates[i],inMonth=monthKey(date)===reportMonth;
+        const isOjtDay=!!ojtDate&&dayKey(date)===ojtDate,isOjt=isOjtDay&&y;
+        let match,expectedAlt=null,ojtSaved=false;
+        if(isOjt){
+          // OJT 轮值日：该 Team 的黄色格同时接受黄色原值和正常满钟值（Scheme A/B 均适用）
+          const eN=scheme==='A'?expectedA(code,false,state.rules):expectedB(code,false,meta,c,state.rules);
+          expectedAlt=eN.v;const cands=[e.v,eN.v].filter(v=>v!=null);
+          match=cands.length?cands.some(v=>matches(v,act)===true):null;
+          ojtSaved=match===true&&matches(e.v,act)!==true;
+        } else match=matches(e.v,act);
+        const d={o,col:c,date,code,y,actual:act,expected:e.v,expectedAlt,ojtDay:isOjtDay,ojt:isOjt,ojtSaved,absence:e.absence||0,kind:e.kind,match,week:meta};
+        o.days.push(d);if(match===false)mismatches.push(d);
+        if(inMonth&&scheme==='A'){o.expectedMonth+=(e.v||0)+(e.absence||0);o.expectedAbsence+=e.absence||0}
+        if(inMonth&&scheme==='B'&&typeof e.v==='number')o.expectedOT+=e.v;
+      });
+    });
+    o.expectedMonth=round1(o.expectedMonth);o.expectedOT=round1(o.expectedOT);o.expectedAbsence=round1(o.expectedAbsence);o.actualMonth=oc.totalClocked?numberOrText(cell(sh,or,oc.totalClocked).v):null;o.actualAbsence=oc.absence?numberOrText(cell(sh,or,oc.absence).v):null;o.actualOT=scheme==='A'&&oc.total?numberOrText(cell(sh,or,oc.total).v):scheme==='B'?round1(o.days.filter(d=>monthKey(d.date)===reportMonth&&typeof d.actual==='number').reduce((a,d)=>a+d.actual,0)):null;officers.push(o)
+  }
+  for(const or of otRows)if(!usedOt.has(or))identity.push({type:'上表缺少人员 / ID',o:{id:String(cell(sh,or,1).v),name:text(sh,or,2),team:text(sh,or,3),or,rr:'—'},top:'—',bottom:String(cell(sh,or,1).v)});
+  const formulaCells=[...sh.formulas].map(([ref,f])=>({ref,f}));const firstWeek=weeks[0],lastWeek=weeks.at(-1);if(firstWeek&&firstWeek.dates[0]?.getUTCMonth()!==Number(reportMonth?.split('-')[1]))formulaIssues.push('月度总工时通常从当月1日开始，但 Week 1 是完整 Mon–Sun，并包含上月日期。两者不应使用同一个日期范围。');if(lastWeek&&lastWeek.cols.length!==7)formulaIssues.push('最后一周不完整，不应推算缺少日期来决定 Scheme B 的周类型。');
+  const caps=officers.filter(o=>typeof o.actualOT==='number'&&o.actualOT>72).sort((a,b)=>b.actualOT-a.actualOT);
+  const patterns=[];const bucket=v=>{const c=norm(v);return c==='0'||c==='0-'?'OFF':c==='1'?'SHIFT 1':c==='2'?'SHIFT 2':null};
+  for(const team of [...new Set(officers.map(o=>o.team))])for(const c of rc.day){const members=officers.filter(o=>o.team===team),counts={};for(const o of members){const b=bucket(cell(sh,o.rr,c).v);if(b)counts[b]=(counts[b]||0)+1}const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]);if(!ranked.length)continue;const consensus=ranked[0][0],total=ranked.reduce((s,x)=>s+x[1],0);for(const o of members){const own=bucket(cell(sh,o.rr,c).v);if(own&&own!==consensus)patterns.push({o,col:c,date:serialDate(cell(sh,rh,c).v),own,consensus,counts,total,severity:(counts[own]||0)<=2?'Likely anomaly':'Alternate sub-pattern'})}}
+  return{sh,rh,oh:oh??rh,marker,rc,oc,weeks,reportMonth,officers,mismatches,identity,caps,patterns,formulaCells,formulaIssues,schemeA:officers.filter(o=>o.scheme==='A').length,schemeB:officers.filter(o=>o.scheme==='B').length}
+}
+function metric(n,l,t=''){return`<div class="metric ${t}"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`}
+function ojtPreviewHtml(team,date){
+  const sched=ojtSchedule({team,date}),r=state.report,series=ojtSeries(team);
+  if(!date||!sched.size)return '<span>尚未填写起始日期：不启用 OJT 轮值规则，所有黄色格仍按原规则比较。</span>';
+  const applied=state.ojt&&state.ojt.team===team&&state.ojt.date===date;
+  const hits=new Map(),range=r?new Set(r.weeks.flatMap(w=>w.dates.map(dayKey))):new Set(),present=r?new Set(r.officers.map(o=>o.team)):new Set();
+  if(r)for(const o of r.officers)for(const d of o.days)if(d.ojt){const k=`${o.team} ${dayKey(d.date)}`;const h=hits.get(k)||{n:0,saved:0,conflict:0};h.n++;if(d.ojtSaved)h.saved++;if(d.match===false)h.conflict++;hits.set(k,h)}
+  const chips=series.map(t=>{const ds=sched.get(t),hit=hits.get(`${t} ${ds}`),inRange=range.has(ds),here=!r||present.has(t);const cls=applied&&hit?'b':(here&&inRange?'a':'neutral');return `<span class="pill ${cls}">${t} ${esc(ds)}${applied&&hit?` · ${hit.n} 格 / 修正 ${hit.saved}`:(!here?' · 本 tab 无此 Team':(inRange?'':' · 不在本 tab 日期范围'))}</span>`}).join('<span class="arrow">→</span>');
+  let tail='';
+  if(applied){const tot=[...hits.values()].reduce((a,h)=>({n:a.n+h.n,saved:a.saved+h.saved,conflict:a.conflict+h.conflict}),{n:0,saved:0,conflict:0});tail=`<div style="width:100%">当前已套用（${series[0]} 组）：OJT 日命中 ${tot.n} 个黄色格，其中 ${tot.saved} 个原本会报差异、现按 OJT 规则判定为匹配${tot.conflict?`；仍有 ${tot.conflict} 个黄色格实际值既不是黄色值也不是正常值，保留为差异`:''}。</div>`;}
+  else tail='<div style="width:100%">尚未套用到当前分析，点击「套用并重新分析」后生效。</div>';
+  return chips+tail;
+}
+function renderOjt(){
+  let ojt=state.ojt||{team:'B1',date:''};
+  // 未填写日期时，下拉默认显示当前 tab 里存在的第一个 Team（如 2027 AM 页签默认 A1）
+  const teamsInTab=[...new Set((state.report?.officers||[]).map(o=>o.team))];
+  if(!ojt.date&&teamsInTab.length&&!teamsInTab.includes(ojt.team)){const first=OJT_TEAMS.find(t=>teamsInTab.includes(t));if(first)ojt={...ojt,team:first};}
+  $('#ojt').innerHTML=`<div class="card ojt-card"><div class="card-head"><div><h2>OJT 轮值日设置</h2><p>A1–A6 或 B1–B6 每队轮一天 OJT，按起始 Team 所在组循环（A1→…→A6→A1 或 B1→…→B6→B1），按自然日连续顺延（含周末）。OJT 当天该 Team 的黄色格同时接受黄色原值和正常满钟值（Scheme A/B 均适用）。</p></div></div><div class="card-body"><div class="ojt-bar"><label>起始 Team<select id="ojtTeam" class="select"><optgroup label="A Teams（AM 页签）">${OJT_GROUPS[0].map(t=>`<option${t===ojt.team?' selected':''}>${t}</option>`).join('')}</optgroup><optgroup label="B Teams（PM / SQ 页签）">${OJT_GROUPS[1].map(t=>`<option${t===ojt.team?' selected':''}>${t}</option>`).join('')}</optgroup></select></label><label>起始日期<input id="ojtDate" class="search" type="date" value="${esc(ojt.date||'')}"></label><button id="ojtApply" class="btn primary">套用并重新分析</button><button id="ojtClear" class="btn">清除 OJT 设置</button></div><div id="ojtPreview" class="ojt-preview"></div></div></div>`;
+  const draw=()=>{$('#ojtPreview').innerHTML=ojtPreviewHtml($('#ojtTeam').value,$('#ojtDate').value)};
+  const apply=()=>{
+    state.ojt={team:$('#ojtTeam').value,date:$('#ojtDate').value||''};
+    if(!state.book||state.sheetIndex==null)return;
+    try{
+      state.report=buildReport(state.book,state.sheetIndex);render();
+      const s=ojtSchedule(state.ojt);
+      setStatus(s.size?`已套用 OJT 轮值日：${[...s].map(([t,ds])=>`${t} ${shortDay(ds)}`).join(' → ')}。`:'未填写起始日期，OJT 设置未启用。');
+    }catch(e){setStatus(e.message||String(e),true)}
+  };
+  $('#ojtTeam').onchange=draw;$('#ojtDate').onchange=draw;$('#ojtDate').oninput=draw;
+  $('#ojtApply').onclick=apply;$('#ojtClear').onclick=()=>{state.ojt={team:'B1',date:''};if(state.book&&state.sheetIndex!=null){state.report=buildReport(state.book,state.sheetIndex);render();setStatus('已清除 OJT 轮值日设置。')}};
+  $('#ojtDate').onkeydown=e=>{if(e.key==='Enter')apply()};
+  draw();
+}
+function render(){const r=state.report;$('#results').style.display='block';$('#summary').innerHTML=metric(r.officers.length,'Officer')+metric(r.schemeA,'Scheme A')+metric(r.schemeB,'Scheme B')+metric(r.mismatches.length,'Hour mismatches','bad')+metric(r.caps.length,'72h cap breaches',r.caps.length?'bad':'')+metric(r.identity.length,'身份资料差异','warn');renderOjt();renderOfficer();renderCompare();renderCap();renderIdentity();renderPattern();renderWeeks();renderFormula();renderRules();bindPersonLinks()}
+function openOfficer(id){const o=state.report.officers.find(x=>x.id===String(id));if(!o)return;$$('nav.tabs > .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='exceptions'));$$('.panel').forEach(p=>p.classList.toggle('active',p.id==='exceptions'));$('#personSearch').value=o.id;drawPerson(o);window.scrollTo({top:$('#officer').offsetTop-20,behavior:'smooth'})}
+function bindPersonLinks(){$$('.person-link').forEach(b=>b.onclick=()=>openOfficer(b.dataset.id))}
+function issueTable(items){if(!items.length)return'<div class="empty">没有发现逐日差异</div>';return`<table><thead><tr><th>ID</th><th>Officer</th><th>Team</th><th>Scheme</th><th>星期</th><th>日期</th><th>Code</th><th>周类型</th><th>Expected</th><th>Actual</th><th>Cell</th></tr></thead><tbody>${items.map(d=>`<tr><td class="mono">${esc(d.o.id)}</td><td><button class="person-link" data-id="${esc(d.o.id)}">${esc(d.o.name)}</button></td><td>${esc(d.o.team)}</td><td><span class="pill ${d.o.scheme.toLowerCase()}">${d.o.scheme}</span></td><td>${esc(displayDate(d.week.start))}–${esc(displayDate(d.week.end))}</td><td>${esc(displayDate(d.date))}</td><td class="mono ${d.y?'yellow':''}">${esc(d.code)}</td><td><span class="pill neutral">${esc(d.week.type)}</span></td><td class="mono">${d.ojt&&d.expectedAlt!=null&&d.expectedAlt!==d.expected?`${esc(d.expected)} 或 ${esc(d.expectedAlt)}`:esc(d.expected)}${d.ojt?' <span class="pill b">OJT</span>':''}</td><td class="mono bad">${esc(d.actual)}</td><td class="mono">${colLetters(d.col)}${d.o.rr} → ${colLetters(d.col)}${d.o.or}</td></tr>`).join('')}</tbody></table>`}
+function filtersHtml(target){const teams=[...new Set(state.report.officers.map(o=>o.team))].sort();return`<div class="toolbar"><select class="select" data-filter-team="${target}"><option value="">全部 Team</option>${teams.map(t=>`<option>${esc(t)}</option>`).join('')}</select><select class="select" data-filter-type="${target}"><option value="">全部周类型</option><option>5W2O</option><option>4W3O</option><option>6W1O</option><option>Partial week</option></select></div>`}
+function renderWeeks(){const r=state.report, rows=[];for(const o of r.officers)for(let i=0;i<o.weeks.length;i++){const w=o.weeks[i];rows.push({o,w,i})}$('#weeks').innerHTML=`<div class="card"><div class="card-head"><div><h2>Scheme B Calendar Week 分类</h2><p>工作日包括 AL／MC 等原定工作slot；0、0-和OT2属于off slot。OT2不会把原定off改成W。</p></div></div><div class="card-body">${filtersHtml('week')}</div><div class="table-wrap" id="weekTable"></div></div>`;drawWeekRows(rows);$$('[data-filter-team="week"],[data-filter-type="week"]').forEach(x=>x.onchange=()=>drawWeekRows(rows))}
+function drawWeekRows(rows){const team=$('[data-filter-team="week"]')?.value||'',type=$('[data-filter-type="week"]')?.value||'',f=rows.filter(x=>x.o.scheme==='B'&&(!team||x.o.team===team)&&(!type||x.w.type===type));$('#weekTable').innerHTML=f.length?`<table><thead><tr><th>Officer</th><th>Team</th><th>周</th><th>实际日期范围</th><th>W</th><th>O</th><th>分类</th><th>Daily baseline</th><th>第一个 off</th></tr></thead><tbody>${f.map(x=>`<tr><td>${esc(x.o.name)}</td><td>${esc(x.o.team)}</td><td>W${x.i+1}</td><td>${esc(displayDate(x.w.start))}–${esc(displayDate(x.w.end))}</td><td>${x.w.works}</td><td>${x.w.offs}</td><td><span class="pill ${x.w.type==='5W2O'||x.w.type==='4W3O'?'ok':'bad'}">${esc(x.w.type)}</span></td><td class="mono">${x.w.baseline??'—'}</td><td class="mono">${x.w.firstOff?colLetters(x.w.firstOff):'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">没有符合筛选条件的人员周</div>'}
+function renderCompare(){const r=state.report,teams=[...new Set(r.officers.map(o=>o.team).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));if(!teams.length)teams.push('B1');if(!teams.includes(state.diffTeam))state.diffTeam=teams.includes('B1')?'B1':teams[0];$('#compare').innerHTML=`<div class="card"><div class="card-head"><div><h2>Hour mismatches</h2><p>按 Team 查看上下表 expected 与 actual 不一致的格子</p></div><div class="toolbar"><button class="btn" id="csv">导出 CSV</button></div></div><div class="card-body"><div class="toolbar" id="teamButtons">${teams.map(t=>`<button class="btn ${state.diffTeam===t?'primary':''}" data-team="${t}">${t} (${r.mismatches.filter(d=>d.o.team===t).length})</button>`).join('')}</div><div style="margin-top:10px;"><select class="select" data-filter-type="diff"><option value="">全部周类型</option><option>5W2O</option><option>4W3O</option><option>6W1O</option><option>Partial week</option></select></div></div><div class="table-wrap" id="diffTable"></div></div>`;drawDiff();$$('#teamButtons [data-team]').forEach(x=>x.onclick=()=>{state.diffTeam=x.dataset.team;renderCompare()});$('[data-filter-type="diff"]').onchange=drawDiff;$('#csv').onclick=exportCsv}
+function drawDiff(){const type=$('[data-filter-type="diff"]')?.value||'',f=state.report.mismatches.filter(d=>d.o.team===state.diffTeam&&(!type||d.week.type===type));$('#diffTable').innerHTML=issueTable(f);bindPersonLinks()}
+function renderOfficer(){const r=state.report;$('#officer').innerHTML=`<div class="card"><div class="card-head"><div><h2>Look up one officer</h2><p>输入ID或姓名，或在异常表点击ID／姓名</p></div><div class="toolbar"><button class="btn" id="prevPerson">上一位</button><input id="personSearch" class="search" list="personList" placeholder="输入 ID 或姓名"><datalist id="personList">${r.officers.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} · ${esc(o.team)}</option><option value="${esc(o.name)}">ID ${esc(o.id)} · ${esc(o.team)}</option>`).join('')}</datalist><button class="btn primary" id="findPerson">查询</button><button class="btn" id="nextPerson">下一位</button></div></div><div id="personView" class="card-body"><div class="empty">请输入 officer ID 或姓名</div></div></div>`;let current=-1;const show=i=>{current=(i+r.officers.length)%r.officers.length;const o=r.officers[current];$('#personSearch').value=o.id;drawPerson(o)},find=()=>{const q=$('#personSearch').value.trim().toUpperCase(),hits=r.officers.filter(o=>o.id.toUpperCase()===q||o.name.toUpperCase()===q);let o=hits.length===1?hits[0]:r.officers.find(o=>o.name.toUpperCase().includes(q));if(o){current=r.officers.indexOf(o);drawPerson(o)}else $('#personView').innerHTML='<div class="empty">找不到唯一匹配的ID或姓名，请输入ID</div>'};$('#findPerson').onclick=find;$('#prevPerson').onclick=()=>show(current<0?0:current-1);$('#nextPerson').onclick=()=>show(current<0?0:current+1);$('#personSearch').onkeydown=e=>{if(e.key==='Enter')find()}}
+function drawPerson(o){
+  if(!o)return;
+  const r=state.report,remark=r.oc.remarks&&o.or?text(r.sh,o.or,r.oc.remarks):'',end=d=>d.date.getUTCDay()===0?'week-end':'',old=d=>monthKey(d.date)!==r.reportMonth?'prev-month':'',mism=o.days.filter(d=>d.match===false).length,expTitle=d=>d.expected==null?'Expected unresolved':(d.ojt&&d.expectedAlt!=null&&d.expectedAlt!==d.expected?`Expected ${d.expected} or ${d.expectedAlt} (OJT day)`:`Expected ${d.expected}`);
+  let html=`<div class="officer-head"><div><h3>${esc(o.name)} <span class="pill ${o.scheme.toLowerCase()}">Scheme ${o.scheme}</span></h3><div class="officer-meta">ID ${esc(o.id)} · ${esc(o.team)} · ${esc(o.appointment||'—')}</div></div><div class="officer-stats"><div><b>${mism}</b><span>Mismatches</span></div><div><b>${esc(o.actualOT??'—')}</b><span>Total OT (hrs)</span></div><div><b>${esc(o.actualAbsence??'—')}</b><span>Absence hrs (exp. ${esc(o.expectedAbsence)})</span></div></div></div>${remark?`<div class="callout warn"><b>Remark:</b> ${esc(remark)}</div>`:''}`;
+  if(!o.or){$('#personView').innerHTML=html+'<div class="callout bad">OT TRACKING没有唯一匹配记录，无法画出HOURS行。</div>';return}
+  const days=o.days;
+  html+=`<div class="roster-scroll"><table class="roster-grid"><tbody><tr><th class="rowhead">DATE</th>${days.map(d=>`<td class="${end(d)} ${old(d)} ${d.ojtDay?'ojtcell':''}"${d.ojtDay?` title="${esc(d.o.team)} OJT 轮值日：黄色格接受黄色值或正常满钟值"`:''}><small>${['SUN','MON','TUE','WED','THU','FRI','SAT'][d.date.getUTCDay()]}</small><br><b>${d.date.getUTCDate()}</b><br><small>${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.date.getUTCMonth()]}</small></td>`).join('')}</tr><tr><th class="rowhead">ROSTER</th>${days.map(d=>`<td class="${end(d)} ${old(d)} ${isOff(d.code)?'offcell':''} ${d.y?'yellow':''}">${esc(d.code||'—')}</td>`).join('')}</tr><tr><th class="rowhead">HOURS</th>${days.map(d=>`<td title="${esc(expTitle(d))}" class="${end(d)} ${old(d)} ${d.match===false?'mismatch-cell':''}">${esc(d.actual??'—')}</td>`).join('')}</tr></tbody></table></div><div class="legend"><span><i class="swatch yellow"></i>黄色 = stand-down 单元格</span><span><i class="swatch offcell"></i>灰色 = 休息日 (Off)</span><span><i class="swatch mismatch-cell"></i>红色 = 实际 ≠ 预期 (悬停查看详情)</span><span><i class="swatch ojtcell"></i>蓝底日期 = OJT 轮值日（黄色格接受黄色值或正常满钟值）</span><span>半透明 = 上月跨期日期</span><span>深色竖线 = 星期日 (周周期截止)</span></div>`;
+  $('#personView').innerHTML=html;
+}
+function renderCap(){const a=state.report.caps;$('#cap').innerHTML=`<div class="card"><div class="card-head"><div><h2>72-hour OT cap breaches</h2><p>Scheme A读取下表TOTAL；Scheme B合计报告月份内的每日Actual OT</p></div></div><div class="table-wrap">${a.length?`<table><thead><tr><th>ID</th><th>Name</th><th>Team</th><th>Scheme</th><th>Actual OT</th><th>超过上限</th></tr></thead><tbody>${a.map(o=>`<tr><td class="mono">${esc(o.id)}</td><td>${esc(o.name)}</td><td>${esc(o.team)}</td><td><span class="pill ${o.scheme.toLowerCase()}">${o.scheme}</span></td><td class="mono bad">${o.actualOT}</td><td class="mono">+${round1(o.actualOT-72)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">没有发现超过72小时的officer</div>'}</div></div>`}
+function renderIdentity(){const a=state.report.identity;$('#identity').innerHTML=`<div class="card"><div class="card-head"><div><h2>ID / Name / Team / Duty-tag mismatches</h2><p>ID是第一匹配键；ID找不到时才使用标准化姓名定位并标记ID mismatch</p></div></div><div class="table-wrap">${a.length?`<table><thead><tr><th>ID</th><th>Name</th><th>类型</th><th>上表</th><th>OT TRACKING</th><th>Rows</th></tr></thead><tbody>${a.map(x=>`<tr><td class="mono">${esc(x.o.id)}</td><td>${esc(x.o.name)}</td><td><span class="pill bad">${esc(x.type)}</span></td><td>${esc(x.top??'—')}</td><td>${esc(x.bottom??'—')}</td><td class="mono">${esc(x.o.rr)} → ${esc(x.o.or??'—')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">ID、Name、Team和Duty tag全部一致</div>'}</div></div>`}
+function renderPattern(){const a=state.report.patterns;$('#pattern').innerHTML=`<div class="card"><div class="card-head"><div><h2>Roster-pattern deviations within a team</h2><p>逐日比较同Team的基础排班1／2／0／0-；个人leave、training与OT2不参与多数模式</p></div></div><div class="card-body">${filtersHtml('pattern')}</div><div class="table-wrap" id="patternTable"></div></div>`;const draw=()=>{const team=$('[data-filter-team="pattern"]').value,f=a.filter(x=>!team||x.o.team===team);$('#patternTable').innerHTML=f.length?`<table><thead><tr><th>ID</th><th>Name</th><th>Team</th><th>Date</th><th>Officer pattern</th><th>Team majority</th><th>Distribution</th><th>Review</th><th>Cell</th></tr></thead><tbody>${f.map(x=>`<tr><td class="mono">${esc(x.o.id)}</td><td>${esc(x.o.name)}</td><td>${esc(x.o.team)}</td><td>${esc(displayDate(x.date))}</td><td><span class="pill bad">${esc(x.own)}</span></td><td>${esc(x.consensus)}</td><td class="mono">${esc(Object.entries(x.counts).map(([k,v])=>`${k}=${v}`).join(', '))}</td><td>${esc(x.severity)}</td><td class="mono">${colLetters(x.col)}${x.o.rr}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">没有符合筛选条件的Team pattern deviation</div>'};draw();$('[data-filter-team="pattern"]').onchange=draw;$('[data-filter-type="pattern"]').remove()}
+function renderFormula(){const r=state.report, key=r.formulaCells.filter(x=>/AJ|AK|AL|AM|AN|AO|AP/.test(x.ref)).slice(0,120);$('#formula').innerHTML=`<div class="card"><div class="card-head"><div><h2>Workbook formula 检查</h2><p>公式用于理解旧表口径，但 expected 仍按规则设置计算</p></div></div><div class="card-body"><div class="callout warn"><b>需要注意：</b> Scheme A 月度总工时与周OT使用不同日期边界是合理的；月度范围只含报告月，周OT必须保留完整 Mon–Sun。月底若缺少 Thu–Sun，不能凭空推算。</div>${r.formulaIssues.map(x=>`<div class="callout bad">${esc(x)}</div>`).join('')}<div class="table-wrap"><table><thead><tr><th>Cell</th><th>Formula</th></tr></thead><tbody>${key.map(x=>`<tr><td class="mono">${esc(x.ref)}</td><td><div class="formula">=${esc(x.f)}</div></td></tr>`).join('')}</tbody></table></div></div></div>`}
+function renderRules(){const R=state.rules, fields=[['aWork','Scheme A：2 / GS 等'],['aYellow','Scheme A：黄色'],['a2200','Scheme A：2200（未确认）'],['a2200Yellow','Scheme A：2200 黄色（未确认）'],['aNS','Scheme A：NS absence'],['bWork','Scheme B：2 / GS 等'],['bYellow','Scheme B：黄色'],['b2200','Scheme B：2200（未确认）'],['b2200Yellow','Scheme B：2200 黄色（未确认）'],['firstOT2','OT2：第一个 off'],['firstOT2Yellow','OT2：第一个 off 黄色'],['otherOT2','OT2：其他 off'],['otherOT2Yellow','OT2：其他 off 黄色']];$('#rules').innerHTML=`<div class="card"><div class="card-head"><div><h2>规则设置</h2><p>空白表示规则未确认，不会静默计为0。代码1和6也保留为待确认。</p></div><button class="btn primary" id="rerun">重新分析</button></div><div class="card-body"><div class="rules">${fields.map(([k,l])=>`<div class="rule"><label>${esc(l)}<input type="number" step="0.1" data-rule="${k}" value="${R[k]??''}"></label></div>`).join('')}</div><div class="callout" style="margin-top:14px;margin-bottom:0;"><b>8X-RAY / 8XRAY / 8X-XRAY / 8GS 固定规则：</b>不论是否有黄色：Scheme A 固定按「Scheme A：2 / GS 等」− 1 小时（默认 12 − 1 = 11）；Scheme B 每日工时按「Scheme B：2 / GS 等」− 1 小时（默认 12 − 1 = 11），再减当日 baseline。</div></div></div>`;$('#rerun').onclick=()=>{$$('[data-rule]').forEach(x=>state.rules[x.dataset.rule]=x.value.trim()===''?null:Number(x.value));state.report=buildReport(state.book);render();setStatus('已使用更新后的规则重新分析。')}}
+function exportCsv(){const rows=[['Category','ID','Name','Team','Scheme','Date / field','Expected / top','Actual / bottom','Reference']];for(const d of state.report.mismatches)rows.push(['Hour mismatch',d.o.id,d.o.name,d.o.team,d.o.scheme,displayDate(d.date),d.ojt&&d.expectedAlt!=null&&d.expectedAlt!==d.expected?`${d.expected} or ${d.expectedAlt} (OJT)`:d.expected,d.actual,`${colLetters(d.col)}${d.o.rr} → ${colLetters(d.col)}${d.o.or}`]);for(const o of state.report.caps)rows.push(['72-hour cap',o.id,o.name,o.team,o.scheme,'Total OT','72',o.actualOT,'']);for(const x of state.report.identity)rows.push(['Identity',x.o.id,x.o.name,x.o.team,x.o.scheme||'',x.type,x.top,x.bottom,`${x.o.rr} → ${x.o.or??'—'}`]);for(const x of state.report.patterns)rows.push(['Potential roster deviation',x.o.id,x.o.name,x.o.team,x.o.scheme,displayDate(x.date),x.consensus,x.own,`${colLetters(x.col)}${x.o.rr}`]);const csv='\ufeff'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='roster-ot-comparison.csv';a.click();URL.revokeObjectURL(a.href)}
+async function handleFile(f){if(!f)return;$('#fileName').textContent=f.name;$('#results').style.display='none';$('#sheetPicker').style.display='none';setStatus('正在读取 workbook 的 tab 名称…');try{state.buffer=await f.arrayBuffer();state.book=await readBook(state.buffer);state.report=null;state.sheetIndex=null;$('#sheetSelect').innerHTML=state.book.sheets.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');$('#sheetPicker').style.display='block';setStatus(`已读取 ${state.book.sheets.length} 个 tab。请选择一个 tab 后点击“分析此 Tab”；其他 tab 不会被读取或分析。`)}catch(e){console.error(e);setStatus(e.message||String(e),true)}}
+async function analyzeSelected(){if(!state.book)return;const index=Number($('#sheetSelect').value),name=state.book.sheets[index]?.name||'';setStatus(`正在读取并分析 tab：${name}…`);$('#analyzeSheet').disabled=true;try{state.sheetIndex=index;await loadSheet(state.book,index);state.report=buildReport(state.book,index);render();setStatus(`完成：${name} · ${state.report.officers.length} 名 officer，${state.report.mismatches.length} 个逐日差异。`)}catch(e){console.error(e);$('#results').style.display='none';setStatus(`${name}：${e.message||String(e)}`,true)}finally{$('#analyzeSheet').disabled=false}}
+$('#analyzeSheet').onclick=analyzeSelected;$('#file').onchange=e=>handleFile(e.target.files[0]);const drop=$('#drop');['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('drag')}));drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('active',x===t));$$('.panel').forEach(p=>p.classList.toggle('active',p.id===t.dataset.tab))});
+</script>
+
+
+</body></html>
